@@ -25,6 +25,13 @@ uv run random_agent --task Isaac-Denso-Cobotta-Reach-v0     # send random action
 uv run train --task Isaac-Denso-Cobotta-Reach-v0 --headless
 ```
 
+## Tensorboard
+
+```bash
+uv run tensorboard --logdir logs --bind_all
+```
+
+
 ## Play
 
 ```bash
