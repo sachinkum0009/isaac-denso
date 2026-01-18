@@ -22,7 +22,7 @@ uv run random_agent --task Isaac-Denso-Cobotta-Reach-v0     # send random action
 ## Train
 
 ```bash
-uv run train --task Isaac-Denso-Cobotta-Reach-v0 --headless
+uv run train --task Isaac-Denso-Cobotta-Reach-v0 --hf_repo_id sachinkum0009/denso-rl-agent --headless
 ```
 
 ## Tensorboard
@@ -36,6 +36,8 @@ uv run tensorboard --logdir logs --bind_all
 
 ```bash
 uv run play --task Isaac-Denso-Cobotta-Reach-Play-v0
+
+uv run play --task Isaac-Denso-Cobotta-Reach-Play-v0 --hf_repo_id sachinkum0009/denso-rl-agent
 ```
 
 ## Acknowledgements
