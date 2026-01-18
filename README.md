@@ -1,7 +1,12 @@
 # isaac-denso
 Isaac Lab external project for Denso arm robot.
 
+<div align="center">
+<a href="https://huggingface.co/sachinkum0009/denso-rl-agent"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Denso%20RL%20Agent-HF-orange"></a> 
+</div>
+
 ![Denso Isaac Lab](docs/media/denso_isaaclab.png)
+
 
 ## Installation
 
