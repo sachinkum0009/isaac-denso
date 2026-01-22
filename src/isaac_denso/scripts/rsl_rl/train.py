@@ -98,19 +98,24 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg, agent_cfg: RslRlBaseRun
 
     # --- HUGGING FACE UPLOAD ---
     if args_cli.hf_repo_id:
-        print(f"[INFO] Uploading experiment to Hugging Face: {args_cli.hf_repo_id}")
+        print(f"[INFO] Uploading final model to Hugging Face: {args_cli.hf_repo_id}")
         api = HfApi()
         
         # Create repo if it doesn't exist
         api.create_repo(repo_id=args_cli.hf_repo_id, exist_ok=True)
         
-        # Upload the entire log directory (contains checkpoints and yaml configs)
-        api.upload_folder(
-            folder_path=log_dir,
-            repo_id=args_cli.hf_repo_id,
-            commit_message=f"Training iteration {agent_cfg.max_iterations} complete."
-        )
-        print(f"[INFO] Upload complete! View your model at https://huggingface.co/{args_cli.hf_repo_id}")
+        # Upload only the final model checkpoint
+        final_model_path = os.path.join(log_dir, f"model_{agent_cfg.max_iterations - 1}.pt")
+        if os.path.exists(final_model_path):
+            api.upload_file(
+                path_or_fileobj=final_model_path,
+                path_in_repo=f"model_{agent_cfg.max_iterations - 1}.pt",
+                repo_id=args_cli.hf_repo_id,
+                commit_message=f"Final model after {agent_cfg.max_iterations} training iterations."
+            )
+            print(f"[INFO] Upload complete! View your model at https://huggingface.co/{args_cli.hf_repo_id}")
+        else:
+            print(f"[WARNING] Final model not found at {final_model_path}. Skipping upload.")
 
     env.close()
     return 0

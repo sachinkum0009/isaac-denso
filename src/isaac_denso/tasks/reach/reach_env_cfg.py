@@ -68,9 +68,9 @@ class CommandsCfg:
         resampling_time_range=(5.0, 5.0),
         debug_vis=True,
         ranges=mdp.UniformPoseCommandCfg.Ranges(
-            pos_x=(-0.1, 0.1),
-            pos_y=(-0.25, -0.1),
-            pos_z=(0.1, 0.3),
+            pos_x=(0.2, 0.4),
+            pos_y=(-0.3, 0.3),
+            pos_z=(0.2, 0.4),
             roll=(0.0, 0.0),
             pitch=(0.0, 0.0),
             yaw=(0.0, 0.0),
@@ -126,28 +126,34 @@ class EventCfg:
 class RewardsCfg:
     """Reward terms for the MDP."""
 
-    # task terms
-    end_effector_position_tracking = RewTerm(
-        func=mdp.position_command_error,
-        weight=-1.0,
-        params={"asset_cfg": SceneEntityCfg("robot", body_names=MISSING), "command_name": "ee_pose"},
-    )
+    # -- TASK TERMS (Primary goals)
+    # Using tanh-based tracking is much more stable than linear error
     end_effector_position_tracking_fine_grained = RewTerm(
         func=mdp.position_command_error_tanh,
-        weight=2.5,
-        params={"asset_cfg": SceneEntityCfg("robot", body_names=MISSING), "std": 0.1, "command_name": "ee_pose"},
+        weight=5.0,  # Increased from 2.0 for stronger signal
+        params={"asset_cfg": SceneEntityCfg("robot", body_names=MISSING), "std": 0.2, "command_name": "ee_pose"},
     )
+    
+    # Sparse bonus for reaching the target (tighter threshold for precision)
+    end_effector_reached_goal = RewTerm(
+        func=mdp.position_command_error_tanh,
+        weight=15.0,  # Increased bonus
+        params={"asset_cfg": SceneEntityCfg("robot", body_names=MISSING), "std": 0.08, "command_name": "ee_pose"},  # 8cm threshold for precision
+    )
+    
+    # Gentle orientation guidance (minimal weight to avoid conflict)
     end_effector_orientation_tracking = RewTerm(
         func=mdp.orientation_command_error,
-        weight=-0.25,
+        weight=-0.05,  # Very small penalty to guide orientation without disrupting position
         params={"asset_cfg": SceneEntityCfg("robot", body_names=MISSING), "command_name": "ee_pose"},
     )
 
-    # action penalty
-    action_rate = RewTerm(func=mdp.action_rate_l2, weight=-0.0001)
+    # -- PENALTY TERMS (Keeping it smooth)
+    # We start these VERY small so the robot isn't afraid to move initially
+    action_rate = RewTerm(func=mdp.action_rate_l2, weight=-1e-4)
     joint_vel = RewTerm(
         func=mdp.joint_vel_l2,
-        weight=-0.0001,
+        weight=-1e-4,
         params={"asset_cfg": SceneEntityCfg("robot")},
     )
 
@@ -163,12 +169,16 @@ class TerminationsCfg:
 class CurriculumCfg:
     """Curriculum terms for the MDP."""
 
+    # Gradually increase penalties over 1 million steps, not 4500
+    # This allows the robot to find the target before we demand smooth motion
     action_rate = CurrTerm(
-        func=mdp.modify_reward_weight, params={"term_name": "action_rate", "weight": -0.005, "num_steps": 4500}
+        func=mdp.modify_reward_weight, 
+        params={"term_name": "action_rate", "weight": -0.01, "num_steps": 1000000}
     )
 
     joint_vel = CurrTerm(
-        func=mdp.modify_reward_weight, params={"term_name": "joint_vel", "weight": -0.001, "num_steps": 4500}
+        func=mdp.modify_reward_weight, 
+        params={"term_name": "joint_vel", "weight": -0.005, "num_steps": 1000000}
     )
 
 
@@ -198,7 +208,7 @@ class ReachEnvCfg(ManagerBasedRLEnvCfg):
         # general settings
         self.decimation = 2
         self.sim.render_interval = self.decimation
-        self.episode_length_s = 12.0
+        self.episode_length_s = 8.0  # Reduced from 12.0 for faster resets
         self.viewer.eye = (2.5, 2.5, 1.5)
         # simulation settings
         self.sim.dt = 1.0 / 60.0
