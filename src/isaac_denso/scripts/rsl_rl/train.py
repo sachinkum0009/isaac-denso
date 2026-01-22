@@ -24,6 +24,10 @@ parser.add_argument("--distributed", action="store_true", default=False, help="R
 parser.add_argument("--export_io_descriptors", action="store_true", default=False, help="Export IO descriptors.")
 # HF Argument
 parser.add_argument("--hf_repo_id", type=str, default=None, help="Hugging Face repo ID to upload the model (e.g. 'username/repo-name').")
+# WandB Arguments
+parser.add_argument("--use_wandb", action="store_true", default=False, help="Enable Weights & Biases logging.")
+parser.add_argument("--wandb_project", type=str, default="isaac-denso", help="Weights & Biases project name.")
+parser.add_argument("--wandb_entity", type=str, default=None, help="Weights & Biases entity (username or team name).")
 
 # append RSL-RL cli arguments
 cli_args.add_rsl_rl_args(parser)
@@ -66,6 +70,14 @@ torch.backends.cudnn.allow_tf32 = True
 @hydra_task_config(args_cli.task, args_cli.agent)
 def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg, agent_cfg: RslRlBaseRunnerCfg):
     agent_cfg = cli_args.update_rsl_rl_cfg(agent_cfg, args_cli)
+    
+    # Enable wandb if requested
+    if args_cli.use_wandb:
+        agent_cfg.logger = "wandb"
+        agent_cfg.wandb_project = args_cli.wandb_project
+        if args_cli.wandb_entity:
+            agent_cfg.wandb_entity = args_cli.wandb_entity
+    
     env_cfg.scene.num_envs = args_cli.num_envs if args_cli.num_envs is not None else env_cfg.scene.num_envs
     agent_cfg.max_iterations = args_cli.max_iterations if args_cli.max_iterations is not None else agent_cfg.max_iterations
     env_cfg.seed = agent_cfg.seed
