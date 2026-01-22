@@ -27,7 +27,9 @@ uv run random_agent --task Isaac-Denso-Cobotta-Reach-v0     # send random action
 ## Train
 
 ```bash
-uv run train --task Isaac-Denso-Cobotta-Reach-v0 --hf_repo_id sachinkum0009/denso-rl-agent --headless
+uv run train --task Isaac-Denso-Cobotta-Reach-v0 
+
+uv run train --task Isaac-Denso-Cobotta-Reach-v0 --use_wandb --wandb_project my-robot-project --hf_repo_id sachinkum0009/denso-rl-agent --headless
 ```
 
 ## Tensorboard
