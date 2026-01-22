@@ -1,7 +1,12 @@
 # isaac-denso
 Isaac Lab external project for Denso arm robot.
 
+<div align="center">
+<a href="https://huggingface.co/sachinkum0009/denso-rl-agent"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Denso%20RL%20Agent-HF-orange"></a> 
+</div>
+
 ![Denso Isaac Lab](docs/media/denso_isaaclab.png)
+
 
 ## Installation
 
@@ -22,13 +27,22 @@ uv run random_agent --task Isaac-Denso-Cobotta-Reach-v0     # send random action
 ## Train
 
 ```bash
-uv run train --task Isaac-Denso-Cobotta-Reach-v0 --headless
+uv run train --task Isaac-Denso-Cobotta-Reach-v0 --hf_repo_id sachinkum0009/denso-rl-agent --headless
 ```
+
+## Tensorboard
+
+```bash
+uv run tensorboard --logdir logs --bind_all
+```
+
 
 ## Play
 
 ```bash
 uv run play --task Isaac-Denso-Cobotta-Reach-Play-v0
+
+uv run play --task Isaac-Denso-Cobotta-Reach-Play-v0 --hf_repo_id sachinkum0009/denso-rl-agent
 ```
 
 ## Acknowledgements
