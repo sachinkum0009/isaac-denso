@@ -27,7 +27,7 @@ class CobottaReachEnvCfg(ReachEnvCfg):
         # override actions
         self.actions.arm_action = mdp.JointPositionActionCfg(
             asset_name="robot",
-            joint_names=["joint_1", "joint_2", "joint_3", "joint_4", "joint_5"],
+            joint_names=["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6"],
             scale=0.5,
             use_default_offset=True,
         )
